@@ -314,7 +314,7 @@ h2.big{font-size:clamp(28px,8vw,42px)}
 <section class="scene" id="s-mem">
   <p class="eyebrow">the star of the show</p>
   <h2 class="big">Look at you, birthday girl ✨</h2>
-  <p class="hint">swipe through 📸</p>
+  <p class="hint">straight from my gallery 📸</p>
   <div id="strip"><div id="strip-in"></div></div>
   <div id="dots"></div>
   <button class="btn" id="mem-next">Keep going ✨</button>
@@ -351,7 +351,8 @@ h2.big{font-size:clamp(28px,8vw,42px)}
 const CONFIG = {
   name: "Nishba",          // birthday girl
   from: "Sisso",           // you
-  age: 22,                 // leave as null to hide the age
+  nickname: "Sisso",       // what you call her — used for "Dear ___" in the letter
+  age: 22,                // leave as null to hide the age
   birthday: "",            // e.g. "2026-12-25" → if she opens it early, a countdown waits until 12:00 AM. "" = opens any time
   pin: "2212",             // e.g. "2105" → she must type this 4-digit PIN first. "" = no PIN
   cake: "strawberry",      // "chocolate" | "strawberry" | "vanilla"
@@ -360,11 +361,11 @@ const CONFIG = {
 
   // One balloon per reason (3–8 works best)
   reasons: [
-    "You laugh at my worst jokes like they're comedy gold",
-    "You're my 2 a.m. call, no questions asked",
-    "You hype me up louder than anyone I know",
-    "One look and you know exactly what I'm thinking",
-    "Every plan is ten times better with you in it",
+    "Your voice notes can fix my worst days",
+    "We've never met, and you still know me better than people who have",
+    "You remember tiny things I texted weeks ago",
+    "You reply to my long rants with exactly the right words",
+    "You make 349 km feel like nothing",
   ],
 
   // Long-distance scene: the two cities and how far apart they are. Set to null to skip it.
@@ -376,20 +377,26 @@ const CONFIG = {
   // Her photos, in the "photos" folder. "pos" = which part of the photo to keep
   // in the frame ("50% 20%" = middle, near the top). Use [] to skip this scene.
   photos: [
-    { file: "photos/1.jpg", caption: "future doctor in the house 🩺", pos: "50% 22%" },
+    { file: "photos/1.jpg", caption: "almost Nurse Nishba 🩺",pos: "50% 22%" },
     { file: "photos/2.jpg", caption: "saree queen 👑",                 pos: "50% 18%" },
     { file: "photos/3.jpg", caption: "soft & pretty 🌸",               pos: "40% 50%" },
     { file: "photos/4.jpg", caption: "that look though 😌",            pos: "62% 40%" },
     { file: "photos/5.jpg", caption: "late-night selfie queen 🌙",     pos: "48% 35%" },
   ],
 
-  letter: `Happy birthday to the person who knows every version of me and somehow still sticks around.
+  letter: `Happy 22nd birthday! 🎂
 
-We might be cities apart, but you've never once felt far. Thank you for the late-night talks, the inside jokes nobody else gets, and for always showing up, even when I don't ask. Life is so much louder, funnier and kinder with you in it.
+Isn't it funny? We've never sat in the same room, never shared a plate of food, never taken a single photo together, and yet you're one of the people I'm closest to in this whole world.
 
-I hope this year gives you everything you keep giving everyone else. I'm so lucky I get to call you my best friend.
+Our whole friendship lives in a chat window: the late-night texts, the voice notes, the "wait, I have to tell you something" messages, the screenshots and the random reels at 2 a.m. Somehow that has been more than enough to make you my best friend.
 
-Now go eat your cake 🎂`,
+Thank you for always replying, for listening to my endless rants, for celebrating my small wins like they were huge, and for showing up on days I didn't even say I needed someone.
+
+Watching you become a nurse, even from 349 km away, makes me so proud: your last semester, your internship, all those long shifts. You'll spend your life taking care of people, so today, let someone take care of you.
+
+One day we'll finally meet, and that first hug is going to be legendary. Until then, I'll keep being your loudest cheerleader, one message at a time.
+
+Now go eat your cake, and send me a picture 📸`,
 };
 /* ===================================================================== */
 
@@ -746,7 +753,7 @@ enter["s-dist"] = () => {
   const a = Math.sin(rad(her.lat - me.lat) / 2) ** 2 + Math.cos(rad(me.lat)) * Math.cos(rad(her.lat)) * Math.sin(rad(her.lon - me.lon) / 2) ** 2;
   const km = Math.round(2 * 6371 * Math.asin(Math.sqrt(a)));
   $("#city-me").textContent = me.city; $("#city-her").textContent = her.city;
-  $("#km-sub").textContent = `from ${me.city} to ${her.city}, and you still feel like next door 💕`;
+  $("#km-sub").textContent = `from ${me.city} to ${her.city}, never met, yet never far 💕`;
   $("#dist-next").classList.add("hide");
   const fmt = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "Asia/Kolkata" });
   $("#clk-lbl").textContent = `right now in ${me.city} & ${her.city}`;
@@ -800,8 +807,8 @@ enter["s-mem"] = () => {
 $("#mem-next").onclick = next;
 
 /* ---------------- 8. envelope + letter ---------------- */
-$("#e-peek").textContent = `Dear ${CONFIG.name}…`;
-$("#l-greet").textContent = `Dear ${CONFIG.name},`;
+$("#e-peek").textContent = `Dear ${CONFIG.nickname || CONFIG.name}…`;
+$("#l-greet").textContent = `Dear ${CONFIG.nickname || CONFIG.name},`;
 $("#l-sign").textContent = `with all my love,\n${CONFIG.from} 💛`;
 $("#l-sign").style.whiteSpace = "pre-line";
 let envState = "closed", typing = 0;
