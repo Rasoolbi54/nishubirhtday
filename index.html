@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A surprise for you 🎁</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night1:#160c26;--night2:#3a1650;--pink:#ff6fa8;--rose:#ffb3cf;--gold:#ffd36e;--cream:#fff7ec;--ink:#2c1a3a;--soft:#d6c4e8}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--night1);color:#fff;font-family:Quicksand,system-ui,sans-serif}
+body{background:radial-gradient(130% 85% at 50% 0%,#55216f 0%,var(--night2) 38%,var(--night1) 100%)}
+canvas{position:fixed;inset:0;pointer-events:none}
+#sky{z-index:0}#fx{z-index:50}
+.scene{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;
+  padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+.scene.on{opacity:1;visibility:visible;transition:opacity .8s ease}
+.eyebrow{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.big{font-family:Fredoka,sans-serif;font-weight:700;line-height:1.05}
+.grad{background:linear-gradient(180deg,#fff3c4 0%,var(--gold) 40%,var(--pink) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2.big{font-size:clamp(28px,8vw,42px)}
+.sub{color:var(--soft);font-size:16px;max-width:340px}
+.btn{font:700 17px Quicksand,sans-serif;border:0;border-radius:999px;padding:15px 30px;color:var(--ink);background:linear-gradient(135deg,#ffe08a,#ffb35c);
+  box-shadow:0 10px 30px -8px rgba(255,190,90,.65);cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.28)}
+.hint{font-size:14px;color:var(--soft);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.hide{display:none!important}
+.rise{opacity:0;transform:translateY(18px)}
+.on .rise{animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+.on .d1{animation-delay:.25s}.on .d2{animation-delay:.55s}.on .d3{animation-delay:.85s}.on .d4{animation-delay:1.25s}
+@keyframes rise{to{opacity:1;transform:none}}
+#mute{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:60;width:42px;height:42px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:18px;cursor:pointer}
+
+/* ---------- gate ---------- */
+.gift{position:relative;width:140px;height:130px;margin-bottom:10px;animation:wiggle 2.6s ease-in-out infinite}
+.gift .box{position:absolute;bottom:0;left:12px;width:116px;height:84px;border-radius:8px;background:linear-gradient(#ff86b2,#e0518a);box-shadow:0 18px 40px -12px rgba(255,111,168,.6)}
+.gift .box::before{content:"";position:absolute;left:49px;width:18px;top:0;bottom:0;background:var(--gold)}
+.gift .lid{position:absolute;top:24px;left:2px;width:136px;height:30px;border-radius:6px;background:linear-gradient(#ffa3c6,#ff6fa8);transition:transform .8s cubic-bezier(.3,1.4,.5,1),opacity .8s;z-index:2}
+.gift .lid::before{content:"";position:absolute;left:59px;width:18px;top:0;bottom:0;background:var(--gold)}
+.gift .bow{position:absolute;left:50%;top:-22px;width:0;height:0}
+.gift .bow i{position:absolute;width:34px;height:24px;border:7px solid var(--gold);border-radius:50%;top:0}
+.gift .bow i:first-child{right:0;transform:rotate(-25deg)}.gift .bow i:last-child{left:0;transform:rotate(25deg)}
+.gift.open{animation:none}.gift.open .lid{transform:translateY(-90px) rotate(-25deg);opacity:0}
+@keyframes wiggle{0%,78%,100%{transform:rotate(0)}82%{transform:rotate(-6deg)}86%{transform:rotate(6deg)}90%{transform:rotate(-4deg)}94%{transform:rotate(3deg)}}
+#g-name{font-size:clamp(48px,14vw,92px)}
+.pinwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+#pin-in{width:200px;height:58px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;
+  font:700 26px Quicksand,sans-serif;letter-spacing:.5em;text-indent:.5em;text-align:center;outline:0}
+#pin-in:focus{border-color:var(--gold)}
+#pin-msg{font-size:14px;color:var(--soft);min-height:20px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+
+/* ---------- countdown ---------- */
+.count{display:flex;gap:12px;margin:10px 0}
+.count div{width:86px;padding:14px 0;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)}
+.count b{display:block;font:700 38px Fredoka,sans-serif}
+.count span{font-size:12px;color:var(--soft);letter-spacing:.1em;text-transform:uppercase}
+.link{background:none;border:0;color:var(--gold);font:600 15px Quicksand,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+
+/* ---------- archery ---------- */
+#s-arch{justify-content:flex-start;touch-action:none;user-select:none;-webkit-user-select:none}
+#target{position:absolute;left:50%;top:22%;width:140px;height:140px;margin-left:-70px;margin-top:-70px;animation:float 3s ease-in-out infinite}
+#target .ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,179,207,.5)}
+#target .ring:nth-child(2){inset:18px;border-color:rgba(255,179,207,.7)}
+#target .ring:nth-child(3){inset:36px;border-color:rgba(255,211,110,.8)}
+#target svg{position:absolute;inset:44px;filter:drop-shadow(0 0 14px rgba(255,111,168,.9))}
+#target.hit{animation:none}#target.hit svg{animation:heartHit .7s ease-out forwards}
+#target.gone{opacity:0;transition:opacity .6s}
+@keyframes heartHit{30%{transform:scale(1.7)}100%{transform:scale(2.6);opacity:0}}
+@keyframes float{50%{transform:translateY(-10px)}}
+#bowwrap{position:absolute;left:50%;bottom:calc(12vh + env(safe-area-inset-bottom));width:240px;height:120px;margin-left:-120px;transition:opacity .6s}
+#bowwrap svg{position:absolute;inset:0;overflow:visible}
+#bowwrap #arrow{position:absolute;inset:auto;left:113px;top:-60px;width:14px;height:150px;will-change:transform}
+#bowwrap #arrow.gone{opacity:0}
+#arch-hint{position:absolute;bottom:calc(5vh + env(safe-area-inset-bottom))}
+#flood{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,130,180,.75) 0%,rgba(255,111,168,.25) 45%,rgba(255,111,168,0) 70%);transform:scale(0);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+#flood.go{transform:scale(90)}
+#arch-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+#arch-title .w{display:block;font-size:clamp(60px,19vw,130px);opacity:0}
+#arch-title .tag{opacity:0;color:#fff;font-size:18px;margin-top:10px}
+#s-arch.done #arch-title .w{animation:popIn .9s cubic-bezier(.3,1.6,.5,1) forwards}
+#s-arch.done #arch-title .w+.w{animation-delay:.35s}
+#s-arch.done #arch-title .tag{animation:rise 1s 1s forwards}
+#arch-tap{position:absolute;bottom:calc(6vh + env(safe-area-inset-bottom));visibility:hidden}
+#s-arch.ready #arch-tap{visibility:visible}
+@keyframes popIn{0%{opacity:0;transform:scale(.4) translateY(40px)}100%{opacity:1;transform:none}}
+
+/* ---------- arrival ---------- */
+#s-arrival .big.yd{font-size:clamp(76px,24vw,150px);letter-spacing:.02em}
+#arr-name{font-size:clamp(34px,10vw,56px)}
+#s-arrival .yd{animation:none}
+#s-arrival.on .yd{animation:popIn 1s .5s cubic-bezier(.3,1.6,.5,1) both}
+
+/* ---------- cake ---------- */
+#cakewrap{position:relative;width:min(76vw,300px);aspect-ratio:1;cursor:pointer;touch-action:manipulation}
+#cakewrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.half{position:absolute;inset:0;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.half.l{clip-path:inset(-40% 50% 0 -10%)}.half.r{clip-path:inset(-40% -10% 0 50%)}
+#cakewrap.cut .half.l{transform:translateX(-18px) rotate(-5deg)}
+#cakewrap.cut .half.r{transform:translateX(18px) rotate(5deg)}
+.flame{opacity:0;transition:opacity .25s;transform-box:fill-box;transform-origin:50% 100%}
+.flame.lit{opacity:1;animation:flick .12s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scale(.9,1.1) skewX(3deg)}}
+.smoke circle{opacity:0}
+.smoke.go circle{animation:smoke 1.8s ease-out forwards}
+.smoke.go circle:nth-child(2){animation-delay:.2s}.smoke.go circle:nth-child(3){animation-delay:.4s}
+@keyframes smoke{0%{opacity:.6;transform:translate(0,0)}100%{opacity:0;transform:translate(6px,-40px) scale(2.4)}}
+.smoke circle{transform-box:fill-box;transform-origin:center}
+#cakewrap #knife{position:absolute;inset:auto;left:50%;top:-4%;width:38px;height:116px;margin-left:-19px;margin-left:-23px;opacity:0;transition:opacity .4s;pointer-events:none}
+#cakewrap #knife.show{opacity:1;animation:float 1.6s ease-in-out infinite}
+#cakewrap #knife.slice{animation:none;transform:translateY(95%);transition:transform .55s ease-in,opacity .4s .7s;opacity:0}
+#s-cake::before{content:"";position:absolute;inset:0;background:rgba(5,2,12,.7);opacity:0;transition:opacity 1s;pointer-events:none}
+#s-cake.wishing::before{opacity:1}
+#s-cake>*{position:relative}
+#cake-btns{display:flex;gap:10px;min-height:52px;align-items:center}
+
+/* ---------- balloons ---------- */
+#s-bal{justify-content:flex-start;padding-top:calc(40px + env(safe-area-inset-top))}
+#field{position:relative;width:100%;max-width:480px;height:40vh;flex:none}
+.balloon{position:absolute;width:66px;height:82px;margin-left:-33px;border:0;cursor:pointer;border-radius:50% 50% 48% 52%/58% 58% 42% 42%;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.7) 0 7%,rgba(255,255,255,0) 24%),var(--c);
+  box-shadow:inset -8px -10px 18px rgba(0,0,0,.2);animation:bob 3.4s ease-in-out infinite}
+.balloon::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid var(--c)}
+.balloon::before{content:"";position:absolute;left:50%;top:calc(100% + 2px);width:1.5px;height:56px;background:rgba(255,255,255,.35)}
+.balloon.popped{animation:popB .22s forwards;pointer-events:none}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+@keyframes popB{to{transform:scale(1.6);opacity:0}}
+#stack{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px;max-height:26vh;overflow-y:auto;padding:4px}
+.reason{background:var(--cream);color:var(--ink);border-radius:14px;padding:12px 16px;font-weight:700;font-size:16px;text-align:left;
+  box-shadow:0 8px 24px -10px rgba(0,0,0,.5);animation:cardIn .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes cardIn{from{opacity:0;transform:translateY(-14px) scale(.9)}}
+#bal-outro{font:600 20px Fredoka,sans-serif;color:var(--gold)}
+
+/* ---------- miles apart ---------- */
+.map{width:min(92vw,420px)}
+.map svg{display:block;width:100%;height:auto;overflow:visible}
+#km{font-size:clamp(54px,16vw,88px);font-variant-numeric:tabular-nums}
+.clockbox{display:flex;flex-direction:column;gap:2px;padding:12px 22px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-size:13px;color:var(--soft)}
+.clockbox b{font:700 28px Fredoka,sans-serif;color:#fff}
+
+/* ---------- memories ---------- */
+#strip{width:100vw;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#strip::-webkit-scrollbar{display:none}
+#strip-in{display:flex;gap:0;padding:0 calc(50vw - min(36vw,150px))}
+.hang{position:relative;flex:0 0 min(72vw,300px);scroll-snap-align:center;padding:44px 14px 20px}
+.hang svg.wire{position:absolute;top:0;left:0;width:100%;height:36px;overflow:visible}
+.bulb{position:absolute;width:10px;height:14px;margin-left:-5px;border-radius:50% 50% 45% 45%;background:var(--bc);box-shadow:0 0 12px 3px var(--bc);animation:twinkle 1.6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.35;box-shadow:0 0 4px 1px var(--bc)}}
+.peg{position:absolute;left:50%;top:22px;width:10px;height:28px;margin-left:-5px;background:#c89b6d;border-radius:3px;z-index:3}
+.polaroid{background:var(--cream);padding:10px 10px 12px;border-radius:4px;box-shadow:0 18px 40px -14px rgba(0,0,0,.7);transform-origin:50% -20px;animation:swing 4s ease-in-out infinite}
+.hang:nth-child(even) .polaroid{animation-delay:-2s}
+@keyframes swing{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.polaroid img,.polaroid .ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px;background:#eee}
+.polaroid .ph{display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,#ffc6dc,#ffe7a8)}
+.polaroid p{font:700 22px Caveat,cursive;color:var(--ink);margin-top:8px;min-height:28px}
+#dots{display:flex;gap:7px}
+#dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .3s}
+#dots i.on{background:var(--gold);width:20px;border-radius:4px}
+
+/* ---------- envelope ---------- */
+#env{position:relative;width:280px;height:180px;margin:46px auto 14px;cursor:pointer;animation:float 3s ease-in-out infinite}
+#env.open{animation:none}
+#env>div{position:absolute}
+.e-back{inset:0;background:#d94c80;border-radius:10px;z-index:0}
+.e-paper{left:14px;right:14px;top:10px;height:150px;background:var(--cream);border-radius:6px;z-index:2;color:var(--ink);
+  font:700 26px Caveat,cursive;padding:14px 16px;text-align:left;transition:transform .9s .45s cubic-bezier(.2,.8,.2,1)}
+.e-front{inset:0;background:#ff7fab;clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);border-radius:10px;z-index:3}
+.e-flap{left:0;right:0;top:0;height:60%;background:#f0679a;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;z-index:4;
+  transition:transform .6s ease-in-out,z-index 0s .3s}
+.e-seal{left:50%;top:56%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#b8155a;display:grid;place-items:center;font-size:26px;
+  z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.35);transition:opacity .3s,transform .3s}
+#env.open .e-flap{transform:rotateX(180deg);z-index:1}
+#env.open .e-seal{opacity:0;transform:scale(1.6)}
+#env.open .e-paper{transform:translateY(-96px)}
+#letter{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;
+  background:rgba(10,4,20,.75);opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+#letter.show{opacity:1;visibility:visible;transition:opacity .6s}
+.paper{width:100%;max-width:440px;max-height:72vh;overflow-y:auto;background:var(--cream);color:var(--ink);border-radius:10px;padding:26px 24px 22px;text-align:left;
+  background-image:repeating-linear-gradient(transparent 0 33px,rgba(200,150,170,.35) 33px 34px);background-position:0 18px;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.8);transform:translateY(30px) scale(.94);transition:transform .7s cubic-bezier(.2,.9,.3,1.2)}
+#letter.show .paper{transform:none}
+.paper p{font:600 24px/34px Caveat,cursive}
+.paper .greet{font-weight:700;font-size:28px}
+.paper .sign{text-align:right;font-weight:700;margin-top:10px}
+#letter-body{white-space:pre-wrap}
+#letter-body::after{content:"|";animation:pulse .8s infinite;color:#c2185b}
+#letter-body.done::after{content:""}
+
+/* ---------- finale ---------- */
+.final-hb{font-size:clamp(54px,16vw,118px);display:flex;flex-direction:column;align-items:center}
+.final-hb .ln{display:block;white-space:nowrap}
+.final-hb .ch{display:inline-block;opacity:0}
+#s-final.on .ch{animation:letter .7s cubic-bezier(.3,1.7,.5,1) forwards}
+@keyframes letter{0%{opacity:0;transform:translateY(-60px) rotate(-20deg) scale(.4)}100%{opacity:1;transform:none}}
+#fin-name{font-size:clamp(38px,11vw,64px)}
+.signoff{font:700 30px Caveat,cursive;color:var(--rose)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<button id="mute" class="hide" aria-label="Mute music">🔊</button>
+
+<!-- 1. Gate -->
+<section class="scene on" id="s-gate">
+  <div class="gift" id="gift"><div class="lid"><div class="bow"><i></i><i></i></div></div><div class="box"></div></div>
+  <p class="eyebrow rise">a little surprise for</p>
+  <h1 class="big grad rise d1" id="g-name"></h1>
+  <p class="sub rise d2">Someone who loves you made this, just for you.</p>
+  <div class="pinwrap rise d3 hide" id="pinwrap">
+    <input id="pin-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4-digit PIN" placeholder="••••">
+    <p id="pin-msg"></p>
+  </div>
+  <button class="btn rise d3" id="g-btn">Unwrap it ✨</button>
+  <p class="hint rise d4">🔊 Sound on for the full magic</p>
+</section>
+
+<!-- 2. Countdown (only if birthday is set and it's not midnight yet) -->
+<section class="scene" id="s-count">
+  <p class="eyebrow rise">almost time</p>
+  <h2 class="big rise d1">The surprise unlocks at midnight 🎈</h2>
+  <p class="sub rise d2">Some things are worth the wait. This is one of them.</p>
+  <div class="count rise d2"><div><b id="c-h">00</b><span>Hours</span></div><div><b id="c-m">00</b><span>Minutes</span></div><div><b id="c-s">00</b><span>Seconds</span></div></div>
+  <button class="link rise d3" id="peek">…or peek right now →</button>
+</section>
+
+<!-- 3. Archery -->
+<section class="scene" id="s-arch">
+  <p class="eyebrow rise">a little something, for you</p>
+  <div id="flood"></div>
+  <div id="target"><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+    <svg viewBox="0 0 24 24"><path fill="#ff6fa8" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.2 4.4 2.8h2.4C14 6.2 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>
+  </div>
+  <div id="bowwrap">
+    <svg viewBox="-120 -60 240 120">
+      <path d="M-110 30 Q0 -80 110 30" fill="none" stroke="#c98a4b" stroke-width="9" stroke-linecap="round"/>
+      <path d="M-110 30 Q0 -80 110 30" fill="none" stroke="#f0c07f" stroke-width="3" stroke-linecap="round"/>
+      <rect x="-12" y="-32" width="24" height="20" rx="5" fill="#7b4a2a"/>
+      <path id="bowstring" d="M-110 30 L0 30 L110 30" fill="none" stroke="#fff" stroke-width="1.6"/>
+    </svg>
+    <svg id="arrow" viewBox="0 0 14 150">
+      <rect x="6" y="14" width="2" height="128" fill="#f3d9a4"/>
+      <path d="M7 0 L13 16 L7 12 L1 16Z" fill="var(--gold)"/>
+      <path d="M7 124 L13 136 L13 148 L7 140Z M7 124 L1 136 L1 148 L7 140Z" fill="#ff6fa8"/>
+    </svg>
+  </div>
+  <p class="hint" id="arch-hint">pull back &amp; let go 🏹</p>
+  <div id="arch-title"><span class="w big grad">Happy</span><span class="w big grad">Birthday</span><span class="tag">to someone worth celebrating</span></div>
+  <p class="hint" id="arch-tap">tap anywhere to continue</p>
+</section>
+
+<!-- 4. Arrival -->
+<section class="scene" id="s-arrival">
+  <p class="eyebrow rise">it's officially</p>
+  <h1 class="big grad yd">YOUR DAY</h1>
+  <h2 class="big rise d3" id="arr-name"></h2>
+  <p class="sub rise d3" id="arr-age"></p>
+  <p class="hint rise d4" style="margin-top:20px">tap anywhere to continue</p>
+</section>
+
+<!-- 5. Cake -->
+<section class="scene" id="s-cake">
+  <p class="eyebrow">first things first 🎂</p>
+  <h2 class="big" id="cake-title">Light the candles</h2>
+  <div id="cakewrap">
+    <svg viewBox="0 0 240 240"><ellipse cx="120" cy="214" rx="114" ry="14" fill="#efe8fa"/><ellipse cx="120" cy="211" rx="100" ry="9" fill="#fff"/></svg>
+    <div class="half l"></div><div class="half r"></div>
+    <svg id="knife" viewBox="0 0 46 140"><rect x="15" y="0" width="16" height="48" rx="6" fill="#6d3f22"/><circle cx="23" cy="14" r="2.5" fill="#e9c38a"/><circle cx="23" cy="34" r="2.5" fill="#e9c38a"/><path d="M14 50 H32 V120 Q32 132 23 140 Q14 128 14 116Z" fill="#e7ecf2"/><path d="M23 50 V136" stroke="#fff" stroke-width="2" opacity=".7"/></svg>
+  </div>
+  <p class="hint" id="cake-hint">tap the cake to light each candle 🕯️</p>
+  <div id="cake-btns"><button class="btn ghost hide" id="mic-btn">🎤 Blow for real</button><button class="btn hide" id="cake-next">Continue 💛</button></div>
+</section>
+
+<!-- 6. Balloons -->
+<section class="scene" id="s-bal">
+  <p class="eyebrow">pop the balloons 🎈</p>
+  <h2 class="big">Why you're so loved</h2>
+  <p class="hint" id="bal-hint">each one hides a reason, tap to pop!</p>
+  <div id="field"></div>
+  <div id="stack"></div>
+  <p id="bal-outro" class="hide">…and a thousand more reasons 💛</p>
+  <button class="btn hide" id="bal-next">Keep going 💛</button>
+</section>
+
+<!-- 7. Miles apart -->
+<section class="scene" id="s-dist">
+  <p class="eyebrow rise">miles apart, never far</p>
+  <h2 class="big rise d1">Different cities, same heart 💞</h2>
+  <div class="map rise d2">
+    <svg viewBox="0 0 400 200">
+      <path d="M50 150 Q200 -10 350 150" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <path id="route" d="M50 150 Q200 -10 350 150" fill="none" stroke="var(--pink)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="50" cy="150" r="20" fill="rgba(255,211,110,.15)"/><text x="50" y="160" text-anchor="middle" font-size="26">📍</text>
+      <circle cx="350" cy="150" r="20" fill="rgba(255,111,168,.18)"/><text x="350" y="160" text-anchor="middle" font-size="26">🏡</text>
+      <text id="city-me" x="50" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="#fff"></text>
+      <text id="city-her" x="350" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="#fff"></text>
+      <text id="traveller" x="50" y="150" text-anchor="middle" dominant-baseline="central" font-size="24">💖</text>
+    </svg>
+  </div>
+  <div class="km big grad" id="km">0 km</div>
+  <p class="sub" id="km-sub"></p>
+  <div class="clockbox rise d3"><span id="clk-lbl"></span><b id="clk">--:--</b><span>same time, same sky, same moon 🌙</span></div>
+  <button class="btn hide" id="dist-next">Keep going 💛</button>
+</section>
+
+<!-- 8. Photos of her -->
+<section class="scene" id="s-mem">
+  <p class="eyebrow">the star of the show</p>
+  <h2 class="big">Look at you, birthday girl ✨</h2>
+  <p class="hint">swipe through 📸</p>
+  <div id="strip"><div id="strip-in"></div></div>
+  <div id="dots"></div>
+  <button class="btn" id="mem-next">Keep going ✨</button>
+</section>
+
+<!-- 8. Envelope + letter -->
+<section class="scene" id="s-env">
+  <p class="eyebrow rise">one last thing…</p>
+  <h2 class="big rise d1">Someone wrote you a letter 💌</h2>
+  <div id="env"><div class="e-back"></div><div class="e-paper" id="e-peek"></div><div class="e-front"></div><div class="e-flap"></div><div class="e-seal">💗</div></div>
+  <p class="hint rise d3" id="env-hint">tap to open your letter</p>
+  <div id="letter">
+    <div class="paper" id="paper"><p class="greet" id="l-greet"></p><p id="letter-body"></p><p class="sign" id="l-sign"></p></div>
+    <button class="btn hide" id="env-next">Continue 💛</button>
+  </div>
+</section>
+
+<!-- 9. Finale -->
+<section class="scene" id="s-final">
+  <p class="eyebrow rise">today, tomorrow &amp; always</p>
+  <h1 class="big final-hb" id="fin-hb"></h1>
+  <h2 class="big rise d3" id="fin-name"></h2>
+  <p class="sub rise d3" id="fin-age"></p>
+  <p class="signoff rise d4" id="fin-by"></p>
+  <button class="btn ghost rise d4" id="replay">Watch it again 🔁</button>
+</section>
+
+<canvas id="fx"></canvas>
+
+<script>
+/* =====================================================================
+   ✏️  EDIT EVERYTHING IN THIS BOX — nothing else needs touching
+   ===================================================================== */
+const CONFIG = {
+  name: "Nishba",          // birthday girl
+  from: "Sisso",           // you
+  age: 22,                 // leave as null to hide the age
+  birthday: "",            // e.g. "2026-12-25" → if she opens it early, a countdown waits until 12:00 AM. "" = opens any time
+  pin: "2212",             // e.g. "2105" → she must type this 4-digit PIN first. "" = no PIN
+  cake: "strawberry",      // "chocolate" | "strawberry" | "vanilla"
+  candles: 4,              // 1–7
+  music: "",               // "" = built-in Happy Birthday tune, or an mp3 next to this file, e.g. "song.mp3"
+
+  // One balloon per reason (3–8 works best)
+  reasons: [
+    "You laugh at my worst jokes like they're comedy gold",
+    "You're my 2 a.m. call, no questions asked",
+    "You hype me up louder than anyone I know",
+    "One look and you know exactly what I'm thinking",
+    "Every plan is ten times better with you in it",
+  ],
+
+  // Long-distance scene: the two cities and how far apart they are. Set to null to skip it.
+  places: {
+    me:  { city: "Hyderabad",  lat: 17.3850, lon: 78.4867 },
+    her: { city: "Kalyandurg", lat: 14.5452, lon: 77.1063 },
+  },
+
+  // Her photos, in the "photos" folder. "pos" = which part of the photo to keep
+  // in the frame ("50% 20%" = middle, near the top). Use [] to skip this scene.
+  photos: [
+    { file: "photos/1.jpg", caption: "future doctor in the house 🩺", pos: "50% 22%" },
+    { file: "photos/2.jpg", caption: "saree queen 👑",                 pos: "50% 18%" },
+    { file: "photos/3.jpg", caption: "soft & pretty 🌸",               pos: "40% 50%" },
+    { file: "photos/4.jpg", caption: "that look though 😌",            pos: "62% 40%" },
+    { file: "photos/5.jpg", caption: "late-night selfie queen 🌙",     pos: "48% 35%" },
+  ],
+
+  letter: `Happy birthday to the person who knows every version of me and somehow still sticks around.
+
+We might be cities apart, but you've never once felt far. Thank you for the late-night talks, the inside jokes nobody else gets, and for always showing up, even when I don't ask. Life is so much louder, funnier and kinder with you in it.
+
+I hope this year gives you everything you keep giving everyone else. I'm so lucky I get to call you my best friend.
+
+Now go eat your cake 🎂`,
+};
+/* ===================================================================== */
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------------- canvases: stars + confetti ---------------- */
+const sky = $("#sky"), sc = sky.getContext("2d"), fx = $("#fx"), fc = fx.getContext("2d");
+let DPR = 1, stars = [];
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  for (const c of [sky, fx]) { c.width = innerWidth * DPR; c.height = innerHeight * DPR; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px"; }
+  stars = Array.from({ length: Math.round(innerWidth * innerHeight / 5000) }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 1.4 + .3, p: Math.random() * 6, s: .5 + Math.random() * 1.5 }));
+}
+addEventListener("resize", resize); resize();
+let shoot = null;
+(function skyLoop(t) {
+  sc.setTransform(DPR, 0, 0, DPR, 0, 0); sc.clearRect(0, 0, innerWidth, innerHeight);
+  for (const s of stars) { sc.globalAlpha = .35 + .65 * Math.abs(Math.sin(s.p + t / 1000 * s.s)); sc.fillStyle = "#fff"; sc.beginPath(); sc.arc(s.x, s.y, s.r, 0, 7); sc.fill(); }
+  if (!shoot && Math.random() < .004) shoot = { x: Math.random() * innerWidth, y: Math.random() * innerHeight * .4, l: 1 };
+  if (shoot) {
+    const g = sc.createLinearGradient(shoot.x, shoot.y, shoot.x - 90, shoot.y - 40);
+    g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    sc.globalAlpha = shoot.l; sc.strokeStyle = g; sc.lineWidth = 2; sc.beginPath(); sc.moveTo(shoot.x, shoot.y); sc.lineTo(shoot.x - 90, shoot.y - 40); sc.stroke();
+    shoot.x += 9; shoot.y += 4; shoot.l -= .02; if (shoot.l <= 0) shoot = null;
+  }
+  sc.globalAlpha = 1; requestAnimationFrame(skyLoop);
+})(0);
+
+const COLORS = ["#ff6fa8", "#ffd36e", "#7ee0ff", "#b48cff", "#ff9a5c", "#8dffb0", "#ffffff"];
+let parts = [], fxRun = false;
+const pick = a => a[(Math.random() * a.length) | 0];
+function addP(p) { parts.push(p); if (!fxRun) { fxRun = true; requestAnimationFrame(fxLoop); } }
+function burst(x, y, n = 60, o = {}) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = (o.speed || 7) * (.35 + Math.random());
+    addP({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (o.lift || 0), g: o.g ?? .16, life: 1, decay: .01 + Math.random() * .012,
+      size: (o.size || 8) * (.5 + Math.random()), rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
+      c: o.colors ? pick(o.colors) : pick(COLORS), shape: o.shape || (Math.random() < .5 ? "rect" : "circle") });
+  }
+}
+function rain(n = 140) {
+  for (let i = 0; i < n; i++) addP({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .8, vx: (Math.random() - .5) * 1.5, vy: 2 + Math.random() * 2.5,
+    g: .02, life: 1, decay: .0025, size: 6 + Math.random() * 7, rot: Math.random() * 6, vr: (Math.random() - .5) * .2, c: pick(COLORS), shape: Math.random() < .2 ? "heart" : "rect" });
+}
+function heart(c, s) { c.beginPath(); c.moveTo(0, s * .35); c.bezierCurveTo(-s, -s * .3, -s * .45, -s * 1.05, 0, -s * .45); c.bezierCurveTo(s * .45, -s * 1.05, s, -s * .3, 0, s * .35); c.fill(); }
+function fxLoop() {
+  fc.setTransform(DPR, 0, 0, DPR, 0, 0); fc.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 40);
+  for (const p of parts) {
+    p.vy += p.g; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= p.decay;
+    fc.globalAlpha = clamp(p.life * 1.6, 0, 1); fc.fillStyle = p.c;
+    fc.save(); fc.translate(p.x, p.y); fc.rotate(p.rot);
+    if (p.shape === "heart") heart(fc, p.size); else if (p.shape === "circle") { fc.beginPath(); fc.arc(0, 0, p.size / 2, 0, 7); fc.fill(); } else fc.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+    fc.restore();
+  }
+  fc.globalAlpha = 1;
+  if (parts.length) requestAnimationFrame(fxLoop); else { fxRun = false; fc.clearRect(0, 0, innerWidth, innerHeight); }
+}
+const centerOf = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+/* ---------------- sound ---------------- */
+let AC = null, master = null, muted = false, songTimer = 0, musicEl = null;
+function audioInit() {
+  if (AC) return;
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .8; master.connect(AC.destination); } catch (e) { AC = null; }
+}
+function tone(f, t, d, vol = .15, type = "sine") {
+  if (!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .05);
+}
+function noise(dur, vol, freq) {
+  if (!AC) return;
+  const b = AC.createBuffer(1, AC.sampleRate * dur, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = b; f.type = "bandpass"; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(master); s.start();
+}
+const sfx = {
+  pop: () => noise(.15, 1.4, 1400),
+  whoosh: () => noise(.45, .7, 700),
+  ding: () => { if (!AC) return; const t = AC.currentTime; [1046.5, 1318.5, 1568].forEach((f, i) => tone(f, t + i * .09, .8, .12)); },
+  tick: () => { if (AC) tone(1800, AC.currentTime, .12, .06, "triangle"); },
+};
+const NOTE = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, C3: 130.81, F3: 174.61, G3: 196 };
+const SONG = [["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["C5", 1], ["B4", 2],
+  ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["D5", 1], ["C5", 2],
+  ["G4", .75], ["G4", .25], ["G5", 1], ["E5", 1], ["C5", 1], ["B4", 1], ["A4", 2],
+  ["F5", .75], ["F5", .25], ["E5", 1], ["C5", 1], ["D5", 1], ["C5", 3]];
+const BASS = [["C3", 3], ["G3", 3], ["G3", 3], ["C3", 3], ["C3", 3], ["F3", 3], ["C3", 2], ["G3", 1], ["C3", 3]];
+function playSong() {
+  const B = .5, t0 = AC.currentTime + .15; let t = t0;
+  for (const [n, b] of SONG) { tone(NOTE[n], t, Math.max(b * B * 1.5, .5), .13); tone(NOTE[n] * 2, t, .4, .03, "triangle"); t += b * B; }
+  let tb = t0 + B; // pickup beat
+  for (const [n, b] of BASS) { tone(NOTE[n], tb, b * B * .95, .07, "triangle"); tb += b * B; }
+  songTimer = setTimeout(playSong, (t - t0 + 3) * 1000);
+}
+function startMusic() {
+  if (CONFIG.music) { musicEl = new Audio(CONFIG.music); musicEl.loop = true; musicEl.volume = .6; musicEl.play().catch(() => {}); }
+  else if (AC) playSong();
+  $("#mute").classList.remove("hide");
+}
+$("#mute").onclick = () => {
+  muted = !muted; $("#mute").textContent = muted ? "🔇" : "🔊";
+  if (master) master.gain.value = muted ? 0 : .8;
+  if (musicEl) musicEl.muted = muted;
+};
+
+/* ---------------- scene manager ---------------- */
+let current = "s-gate";
+const enter = {};
+function go(id) {
+  $("#" + current).classList.remove("on");
+  current = id;
+  $("#" + id).classList.add("on");
+  enter[id] && enter[id]();
+}
+const ORDER = ["s-arch", "s-arrival", "s-cake", "s-bal", "s-dist", "s-mem", "s-env", "s-final"]
+  .filter(s => (s !== "s-mem" || CONFIG.photos.length) && (s !== "s-dist" || CONFIG.places));
+const next = () => go(ORDER[ORDER.indexOf(current) + 1]);
+
+/* ---------------- 1. gate ---------------- */
+$("#g-name").textContent = CONFIG.name;
+if (CONFIG.pin) { $("#pinwrap").classList.remove("hide"); $("#pin-msg").textContent = `Ask ${CONFIG.from} if you don't have the PIN.`; }
+$("#pin-in").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
+$("#pin-in").addEventListener("keydown", e => { if (e.key === "Enter") $("#g-btn").click(); });
+$("#g-btn").onclick = async () => {
+  if (CONFIG.pin && $("#pin-in").value !== String(CONFIG.pin)) {
+    const w = $("#pinwrap"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+    $("#pin-msg").textContent = "That PIN isn't right. Try again 💭"; $("#pin-in").value = ""; return;
+  }
+  $("#g-btn").disabled = true;
+  audioInit(); if (AC && AC.state === "suspended") await AC.resume();
+  startMusic();
+  $("#gift").classList.add("open"); sfx.ding();
+  const [x, y] = centerOf($("#gift")); burst(x, y, 90, { speed: 9 });
+  await wait(1200);
+  bdayTarget() && Date.now() < bdayTarget() ? go("s-count") : go("s-arch");
+};
+
+/* ---------------- 2. countdown ---------------- */
+function bdayTarget() {
+  if (!CONFIG.birthday) return null;
+  const [y, m, d] = CONFIG.birthday.split("-").map(Number);
+  return new Date(y, m - 1, d, 0, 0, 0).getTime();
+}
+let cdTimer = 0;
+enter["s-count"] = () => {
+  const tick = () => {
+    const r = Math.max(0, Math.round((bdayTarget() - Date.now()) / 1000)), pad = n => String(n).padStart(2, "0");
+    $("#c-h").textContent = pad(Math.floor(r / 3600)); $("#c-m").textContent = pad(Math.floor(r / 60) % 60); $("#c-s").textContent = pad(r % 60);
+    if (r <= 0) { clearInterval(cdTimer); go("s-arch"); }
+  };
+  tick(); cdTimer = setInterval(tick, 1000);
+};
+$("#peek").onclick = () => { clearInterval(cdTimer); go("s-arch"); };
+
+/* ---------------- 3. archery ---------------- */
+const arch = $("#s-arch"), arrow = $("#arrow"), bowstring = $("#bowstring");
+let pull = 0, drawing = false, startY = 0, archState = "idle";
+function setPull(p) { pull = p; arrow.style.transform = `translateY(${p}px)`; bowstring.setAttribute("d", `M-110 30 L0 ${30 + p} L110 30`); }
+enter["s-arch"] = () => {
+  archState = "idle"; arch.classList.remove("done", "ready");
+  $("#target").className = ""; $("#flood").className = ""; arrow.classList.remove("gone");
+  $("#bowwrap").style.opacity = 1; $("#arch-hint").classList.remove("hide");
+  arrow.style.transition = "none"; setPull(0);
+  const [x, y] = centerOf($("#target")); Object.assign($("#flood").style, { left: x + "px", top: y + "px" });
+};
+arch.addEventListener("pointerdown", e => {
+  if (archState !== "idle") return;
+  drawing = true; startY = e.clientY; arrow.style.transition = "none";
+  try { arch.setPointerCapture(e.pointerId); } catch (_) {}
+});
+arch.addEventListener("pointermove", e => { if (drawing) setPull(clamp((e.clientY - startY) * .6, 0, 60)); });
+arch.addEventListener("pointerup", () => {
+  if (!drawing) return; drawing = false;
+  if (pull > 14) fire(); else autoFire();
+});
+arch.addEventListener("click", () => { if (archState === "ready") next(); });
+function autoFire() {
+  archState = "drawing"; const t0 = performance.now(), from = pull;
+  (function step(t) { const k = clamp((t - t0) / 450, 0, 1); setPull(from + (55 - from) * (1 - Math.pow(1 - k, 3))); k < 1 ? requestAnimationFrame(step) : fire(); })(t0);
+}
+function fire() {
+  archState = "flying"; sfx.whoosh();
+  const r = arrow.getBoundingClientRect(), [, ty] = centerOf($("#target"));
+  const dy = ty - (r.top + 6);
+  setPull(pull); bowstring.setAttribute("d", "M-110 30 L0 30 L110 30");
+  arrow.style.transition = "transform .32s cubic-bezier(.45,0,.9,.6)";
+  arrow.style.transform = `translateY(${pull + dy}px)`;
+  setTimeout(hit, 330);
+}
+async function hit() {
+  archState = "hit"; sfx.ding(); arrow.classList.add("gone");
+  $("#target").classList.add("hit"); $("#arch-hint").classList.add("hide");
+  const [x, y] = centerOf($("#target"));
+  burst(x, y, 70, { shape: "heart", colors: ["#ff6fa8", "#ffb3cf", "#ff3d7f", "#ffd36e"], size: 14, speed: 8 });
+  $("#flood").classList.add("go");
+  await wait(500); $("#target").classList.add("gone"); $("#bowwrap").style.opacity = 0;
+  arch.classList.add("done"); rain(120);
+  await wait(2800); archState = "ready"; arch.classList.add("ready");
+}
+
+/* ---------------- 4. arrival ---------------- */
+$("#arr-name").textContent = CONFIG.name + " 🎉";
+$("#arr-age").textContent = CONFIG.age ? `turning ${CONFIG.age} looks good on you` : "the whole day belongs to you";
+let arrReady = false;
+enter["s-arrival"] = () => { arrReady = false; setTimeout(() => { arrReady = true; }, 1600); setTimeout(() => rain(80), 900); };
+$("#s-arrival").addEventListener("click", () => { if (arrReady) { arrReady = false; next(); } });
+
+/* ---------------- 5. cake ---------------- */
+const FLAV = {
+  chocolate: { base: "#6b3a24", base2: "#4e2a19", cream: "#3a1e12", top: "#7d4630", spr: ["#ff9ac1", "#ffd36e", "#ffffff", "#7ee0ff"] },
+  strawberry: { base: "#ffc2d4", base2: "#ff9fbd", cream: "#ff5f92", top: "#ffd3e0", spr: ["#ffffff", "#ffd36e", "#c2185b", "#b48cff"] },
+  vanilla: { base: "#f7e3b5", base2: "#e8c98a", cream: "#fff6e0", top: "#fbecc8", spr: ["#ff6fa8", "#7ee0ff", "#b48cff", "#ffb35c"] },
+};
+function drip(x1, x2, y) {
+  let d = `M${x1} ${y + 8} Q${x1} ${y} ${x1 + 8} ${y} H${x2 - 8} Q${x2} ${y} ${x2} ${y + 8} V${y + 16}`, x = x2, k = 0;
+  while (x > x1) { const nx = Math.max(x1, x - 20); d += ` Q${(x + nx) / 2} ${y + 16 + (k++ % 2 ? 16 : 7)} ${nx} ${y + 16}`; x = nx; }
+  return d + "Z";
+}
+function cakeSVG() {
+  const f = FLAV[CONFIG.cake] || FLAV.chocolate, n = clamp(CONFIG.candles | 0 || 1, 1, 7);
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  let spr = "";
+  for (let i = 0; i < 26; i++) {
+    const big = i < 15, x = big ? 36 + rnd() * 168 : 64 + rnd() * 112, y = big ? 168 + rnd() * 34 : 116 + rnd() * 22;
+    spr += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="7" height="2.6" rx="1.3" fill="${f.spr[i % f.spr.length]}" transform="rotate(${(rnd() * 180) | 0} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+  }
+  const xs = Array.from({ length: n }, (_, i) => n === 1 ? 100 : 74 + i * (92 / (n - 1))).map(x => Math.abs(x - 120) < 7 ? x + (x < 120 ? -8 : 8) : x);
+  let candles = "";
+  xs.forEach((x, i) => {
+    candles += `<g transform="translate(${x.toFixed(1)} 0)">
+      <rect x="-4" y="62" width="8" height="34" rx="3" fill="${i % 2 ? "#7ee0ff" : "#ffb3cf"}"/>
+      <path d="M-4 70 L4 66 M-4 80 L4 76 M-4 90 L4 86" stroke="#fff" stroke-width="2" opacity=".8"/>
+      <line x1="0" y1="62" x2="0" y2="56" stroke="#3a2a23" stroke-width="1.5"/>
+      <g class="flame" data-i="${i}"><ellipse cx="0" cy="48" rx="13" ry="16" fill="#ffd36e" opacity=".3"/>
+        <path d="M0 34 C7 42 7 52 0 56 C-7 52 -7 42 0 34Z" fill="#ff9d2e"/><path d="M0 42 C3.5 46 3.5 52 0 54 C-3.5 52 -3.5 46 0 42Z" fill="#fff4b0"/></g>
+      <g class="smoke" data-i="${i}"><circle cx="0" cy="52" r="3" fill="#ddd"/><circle cx="1" cy="48" r="3.5" fill="#ccc"/><circle cx="-1" cy="44" r="4" fill="#bbb"/></g></g>`;
+  });
+  return `<svg viewBox="0 0 240 240">
+    <rect x="28" y="146" width="184" height="64" rx="10" fill="${f.base}"/>
+    <rect x="28" y="182" width="184" height="7" fill="${f.base2}"/>
+    <path d="${drip(28, 212, 142)}" fill="${f.cream}"/>
+    <rect x="60" y="96" width="120" height="52" rx="8" fill="${f.top}"/>
+    <rect x="60" y="126" width="120" height="6" fill="${f.base2}"/>
+    <path d="${drip(60, 180, 92)}" fill="${f.cream}"/>
+    ${spr}${candles}</svg>`;
+}
+const cakewrap = $("#cakewrap");
+let cakeState = "light", litCount = 0, micStream = null;
+const flames = i => $$(`.flame[data-i="${i}"]`);
+enter["s-cake"] = () => {
+  $$(".half").forEach(h => h.innerHTML = cakeSVG());
+  cakeState = "light"; litCount = 0; cakewrap.classList.remove("cut"); $("#knife").className = "";
+  $("#s-cake").classList.remove("wishing");
+  $("#cake-title").textContent = "Light the candles"; $("#cake-hint").textContent = "tap the cake to light each candle 🕯️";
+  $("#cake-hint").classList.remove("hide"); $("#mic-btn").classList.add("hide"); $("#cake-next").classList.add("hide");
+  $("#mic-btn").textContent = "🎤 Blow for real";
+};
+cakewrap.addEventListener("click", async () => {
+  const n = clamp(CONFIG.candles | 0 || 1, 1, 7);
+  if (cakeState === "light") {
+    flames(litCount).forEach(f => f.classList.add("lit")); sfx.tick(); litCount++;
+    if (litCount >= n) {
+      cakeState = "wish"; await wait(500);
+      $("#s-cake").classList.add("wishing");
+      $("#cake-title").textContent = "Close your eyes… make a wish 🤫"; $("#cake-hint").textContent = "take your time";
+      await wait(3600);
+      $("#s-cake").classList.remove("wishing");
+      cakeState = "blow"; $("#cake-title").textContent = "Now blow them out! 💨";
+      $("#cake-hint").textContent = "tap the flames to blow them out"; if (window.top === window && navigator.mediaDevices) { $("#cake-hint").textContent = "tap the flames, or blow into your mic"; $("#mic-btn").classList.remove("hide"); }
+    }
+  } else if (cakeState === "blow") blowOut();
+  else if (cakeState === "cut") cutCake();
+});
+async function blowOut() {
+  if (cakeState !== "blow") return; cakeState = "blown";
+  stopMic(); $("#mic-btn").classList.add("hide"); sfx.whoosh();
+  $$(".flame").forEach(f => f.classList.remove("lit")); $$(".smoke").forEach(s => s.classList.add("go"));
+  const [x, y] = centerOf(cakewrap); burst(x, y - 60, 100, { speed: 10 });
+  $("#cake-title").textContent = "Yaaay! 🎉"; $("#cake-hint").textContent = "";
+  await wait(1600);
+  cakeState = "cut"; $("#cake-title").textContent = "Now, cut the cake 🔪"; $("#cake-hint").textContent = "tap the cake to cut it";
+  $("#knife").classList.add("show");
+}
+async function cutCake() {
+  cakeState = "done"; $("#knife").classList.add("slice"); $("#cake-hint").classList.add("hide");
+  await wait(550); sfx.pop(); cakewrap.classList.add("cut");
+  const [x, y] = centerOf(cakewrap); burst(x, y, 120, { speed: 11 });
+  $("#cake-title").textContent = `Happy Birthday, ${CONFIG.name}! 🎂`;
+  await wait(900); $("#cake-next").classList.remove("hide");
+}
+$("#mic-btn").onclick = async () => {
+  const btn = $("#mic-btn");
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const an = AC.createAnalyser(); an.fftSize = 512; AC.createMediaStreamSource(micStream).connect(an);
+    const data = new Uint8Array(an.fftSize); let loud = 0;
+    btn.textContent = "🎤 listening… blow!";
+    (function check() {
+      if (cakeState !== "blow") return stopMic();
+      an.getByteTimeDomainData(data); let sum = 0;
+      for (const v of data) { const x = (v - 128) / 128; sum += x * x; }
+      loud = Math.sqrt(sum / data.length) > .16 ? loud + 1 : Math.max(0, loud - 1);
+      loud > 6 ? blowOut() : requestAnimationFrame(check);
+    })();
+  } catch (e) { btn.textContent = "no mic, just tap 💨"; }
+};
+function stopMic() { if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; } }
+$("#cake-next").onclick = next;
+
+/* ---------------- 6. balloons ---------------- */
+const BAL_COLORS = ["#ff6fa8", "#ffd36e", "#7ee0ff", "#b48cff", "#ff9a5c", "#8dffb0", "#ff5f7a", "#6fb7ff"];
+let popped = 0;
+enter["s-bal"] = () => {
+  const f = $("#field"), rs = CONFIG.reasons, n = rs.length; f.innerHTML = ""; $("#stack").innerHTML = ""; popped = 0;
+  $("#bal-outro").classList.add("hide"); $("#bal-next").classList.add("hide"); $("#bal-hint").classList.remove("hide");
+  rs.forEach((r, i) => {
+    const b = document.createElement("button"), row = n > 4 ? i % 2 : 0;
+    b.className = "balloon"; b.setAttribute("aria-label", "Pop balloon " + (i + 1));
+    b.style.setProperty("--c", BAL_COLORS[i % BAL_COLORS.length]);
+    b.style.left = (8 + (i + .5) / n * 84) + "%";
+    b.style.top = (row ? 42 : 6) + Math.random() * 14 + "%";
+    b.style.animationDelay = -Math.random() * 3 + "s";
+    b.onclick = () => popBalloon(b, r);
+    f.appendChild(b);
+  });
+};
+function popBalloon(b, r) {
+  if (b.classList.contains("popped")) return;
+  const [x, y] = centerOf(b), c = getComputedStyle(b).getPropertyValue("--c").trim();
+  b.classList.add("popped"); sfx.pop();
+  burst(x, y, 34, { colors: [c, "#fff"], speed: 6, size: 7 });
+  const card = document.createElement("div"); card.className = "reason"; card.textContent = "💛 " + r;
+  $("#stack").prepend(card);
+  if (++popped === CONFIG.reasons.length) {
+    $("#bal-hint").classList.add("hide");
+    setTimeout(() => { $("#bal-outro").classList.remove("hide"); $("#bal-next").classList.remove("hide"); rain(60); }, 700);
+  }
+}
+$("#bal-next").onclick = next;
+
+/* ---------------- 7. miles apart ---------------- */
+let distRun = 0, clkTimer = 0;
+enter["s-dist"] = () => {
+  const { me, her } = CONFIG.places, rad = d => d * Math.PI / 180;
+  const a = Math.sin(rad(her.lat - me.lat) / 2) ** 2 + Math.cos(rad(me.lat)) * Math.cos(rad(her.lat)) * Math.sin(rad(her.lon - me.lon) / 2) ** 2;
+  const km = Math.round(2 * 6371 * Math.asin(Math.sqrt(a)));
+  $("#city-me").textContent = me.city; $("#city-her").textContent = her.city;
+  $("#km-sub").textContent = `from ${me.city} to ${her.city}, and you still feel like next door 💕`;
+  $("#dist-next").classList.add("hide");
+  const fmt = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "Asia/Kolkata" });
+  $("#clk-lbl").textContent = `right now in ${me.city} & ${her.city}`;
+  const tickClk = () => { $("#clk").textContent = fmt.format(new Date()); };
+  tickClk(); clearInterval(clkTimer); clkTimer = setInterval(tickClk, 1000);
+
+  const route = $("#route"), trav = $("#traveller"), L = route.getTotalLength(), run = ++distRun;
+  route.style.strokeDasharray = L; route.style.strokeDashoffset = L;
+  trav.setAttribute("x", 50); trav.setAttribute("y", 150); $("#km").textContent = "0 km";
+  setTimeout(() => {
+    const t0 = performance.now(), D = 3800;
+    (function step(t) {
+      if (run !== distRun || current !== "s-dist") return;
+      const k = clamp((t - t0) / D, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const p = route.getPointAtLength(L * e);
+      trav.setAttribute("x", p.x); trav.setAttribute("y", p.y);
+      route.style.strokeDashoffset = L * (1 - e);
+      $("#km").textContent = Math.round(km * e).toLocaleString("en-IN") + " km";
+      if (k < 1) return requestAnimationFrame(step);
+      sfx.ding();
+      const [x, y] = centerOf(trav);
+      burst(x, y, 50, { shape: "heart", colors: ["#ff6fa8", "#ffb3cf", "#ffd36e"], size: 12, speed: 6 });
+      setTimeout(() => $("#dist-next").classList.remove("hide"), 700);
+    })(t0);
+  }, 1100);
+};
+$("#dist-next").onclick = () => { clearInterval(clkTimer); next(); };
+
+/* ---------------- 8. memories ---------------- */
+const BULBS = ["#ffd36e", "#ff6fa8", "#7ee0ff", "#8dffb0", "#b48cff"], PH = ["🌸", "✨", "💛", "🎀", "🌙", "🫶", "🌷"];
+let memBuilt = false;
+enter["s-mem"] = () => {
+  if (memBuilt) return; memBuilt = true;
+  const s = $("#strip-in"), dots = $("#dots");
+  CONFIG.photos.forEach((p, i) => {
+    const h = document.createElement("div"); h.className = "hang";
+    h.innerHTML = `<svg class="wire" viewBox="0 0 100 36" preserveAspectRatio="none"><path d="M0 4 Q50 40 100 4" fill="none" stroke="rgba(255,240,200,.55)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+      <span class="bulb" style="left:18%;top:12px;--bc:${BULBS[i % 5]}"></span><span class="bulb" style="left:82%;top:12px;--bc:${BULBS[(i + 2) % 5]};animation-delay:-.8s"></span>
+      <span class="peg"></span>
+      <div class="polaroid"><img alt="" src="${esc(p.file)}" style="object-position:${esc(p.pos || "50% 30%")}"><p>${esc(p.caption || "")}</p></div>`;
+    h.querySelector("img").onerror = function () { const d = document.createElement("div"); d.className = "ph"; d.textContent = PH[i % PH.length]; this.replaceWith(d); };
+    s.appendChild(h);
+    const dot = document.createElement("i"); if (!i) dot.className = "on"; dots.appendChild(dot);
+  });
+  $("#strip").addEventListener("scroll", () => {
+    const st = $("#strip"), mid = st.scrollLeft + st.clientWidth / 2; let best = 0, bd = 1e9;
+    $$(".hang").forEach((h, i) => { const d = Math.abs(h.offsetLeft + h.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    $$("#dots i").forEach((d, i) => d.classList.toggle("on", i === best));
+  }, { passive: true });
+};
+$("#mem-next").onclick = next;
+
+/* ---------------- 8. envelope + letter ---------------- */
+$("#e-peek").textContent = `Dear ${CONFIG.name}…`;
+$("#l-greet").textContent = `Dear ${CONFIG.name},`;
+$("#l-sign").textContent = `with all my love,\n${CONFIG.from} 💛`;
+$("#l-sign").style.whiteSpace = "pre-line";
+let envState = "closed", typing = 0;
+enter["s-env"] = () => {
+  envState = "closed"; $("#env").classList.remove("open"); $("#letter").classList.remove("show");
+  $("#letter-body").textContent = ""; $("#letter-body").classList.remove("done"); $("#env-next").classList.add("hide");
+};
+$("#env").onclick = async () => {
+  if (envState !== "closed") return; envState = "opening";
+  $("#env").classList.add("open"); sfx.whoosh(); $("#env-hint").classList.add("hide");
+  await wait(1700); $("#letter").classList.add("show"); $("#paper").scrollTop = 0;
+  typeLetter();
+};
+function typeLetter() {
+  envState = "typing"; const body = $("#letter-body"), txt = CONFIG.letter; let i = 0;
+  clearInterval(typing);
+  typing = setInterval(() => {
+    i += 2; body.textContent = txt.slice(0, i);
+    $("#paper").scrollTop = $("#paper").scrollHeight;
+    if (i >= txt.length) finishLetter();
+  }, 32);
+}
+function finishLetter() {
+  clearInterval(typing); envState = "read";
+  $("#letter-body").textContent = CONFIG.letter; $("#letter-body").classList.add("done");
+  setTimeout(() => $("#env-next").classList.remove("hide"), 500);
+}
+$("#paper").onclick = () => { if (envState === "typing") finishLetter(); };
+$("#env-next").onclick = next;
+
+/* ---------------- 9. finale ---------------- */
+$("#fin-hb").innerHTML = ["HAPPY", "BIRTHDAY"].map((w, wi) =>
+  `<span class="ln">${[...w].map((c, ci) => `<span class="ch grad" style="animation-delay:${.2 + (wi * 5 + ci) * .08}s">${c}</span>`).join("")}</span>`).join("");
+$("#fin-name").textContent = CONFIG.name + " 💖";
+$("#fin-age").textContent = CONFIG.age ? `Here's to ${CONFIG.age} and every adventure still to come.` : "Here's to every adventure still to come.";
+$("#fin-by").textContent = `— ${CONFIG.from}`;
+let fwTimer = 0;
+enter["s-final"] = () => {
+  rain(160); let k = 0; clearInterval(fwTimer);
+  fwTimer = setInterval(() => {
+    burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .3), 70, { speed: 6, g: .06 });
+    sfx.pop(); if (++k > 12) clearInterval(fwTimer);
+  }, 900);
+};
+$("#replay").onclick = () => { clearInterval(fwTimer); go("s-arch"); };
+</script>
+</body>
+</html>
